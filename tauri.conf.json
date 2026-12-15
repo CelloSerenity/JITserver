@@ -1,0 +1,13 @@
+{
+  "productName": "JITserver",
+  "identifier": "com.github.celloserenity.JITserver",
+  "build": { "frontendDist": "web/frontend" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "JITserver", "width": 1120, "height": 760, "minWidth": 420 }],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; style-src 'self'; img-src 'self' data:"
+    }
+  },
+  "bundle": { "icon": ["web/frontend/app-icon.png", "Windows.ico", "AppIcon.icns"] }
+}
