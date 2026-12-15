@@ -505,6 +505,7 @@ impl BrowserApp {
         let mode = self.session.developer_mode;
         let requires = &self.session.requires_scripts;
         json!({
+            "app_version": env!("CARGO_PKG_VERSION"),
             "connected": connected, "paired": paired, "busy": busy, "device": device,
             "message": self.status,
             "unsupported_version": info.is_some_and(|info| device_services::unsupported_ios_version(&info.version)),
