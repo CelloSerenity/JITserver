@@ -77,7 +77,9 @@ Install Rust before building. The browser and Tauri desktop builds share the HTM
 
 ### Browser build
 
-The **Build & Bundle** workflow builds the desktop packages and produces a `jitserver-web` static site artifact. Push a version tag such as `v1.2.3` to run **Release & Deploy**, which creates the GitHub release and then publishes the site. Set **Settings → Pages → Source** to **GitHub Actions** and allow version tags in the `github-pages` environment if deployment restrictions are enabled.
+The **Build & Bundle** workflow builds the desktop packages and the static web app. A version tag such as `v1.2.3` runs **Release & Deploy**, which creates the GitHub release and publishes the stable build at `/JITserver/`. Pushes to `main` publish at `/JITserver/nightly/`, and other branches publish at `/JITserver/<branch-name>/`. A slash in a branch name becomes `~` in the URL, and names reserved by the stable site get a leading `~`.
+
+Each deployment updates its own path and preserves the rest of the site using the workflow-managed `pages-content` branch. The first branch deployment can copy the live stable build from its release artifact. If that artifact has expired, the next tagged release initializes the site. Set **Settings → Pages → Source** to **GitHub Actions** and allow the default branch and version tags in the `github-pages` environment if deployment restrictions are enabled.
 
 To enable Apple signing in a web build, deploy the Worker in `web/ddi-worker` with Wrangler and set the GitHub Actions repository variable `JITSERVER_TSS_PROXY_URL` to its HTTPS `/tss` URL. The Worker forwards Developer Disk Image signing requests to Apple’s TSS endpoint. Those requests can include device identifiers. The Worker’s `ALLOWED_ORIGINS` setting must include the web app’s origin. For a local build, supply the same URL as a build environment variable and include your local preview origin in the Worker configuration.
 
