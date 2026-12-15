@@ -126,7 +126,8 @@ function renderTargets(id, entries, selected, filter, action) {
 function render() {
   const { device, connected, paired, busy, apps = [], processes = [], logs = [] } = state;
   const browser = !desktop;
-  setText("app-version", state.app_version ? `v${state.app_version}` : "", !state.app_version);
+  const buildLabel = state.build_label || (state.app_version ? `v${state.app_version}` : "");
+  setText("app-version", buildLabel, !buildLabel);
   get("devices").hidden = browser;
   if (desktop) updateSelect("devices", state.devices ?? [], state.selected_device, "Select a device");
   setText("connection", device?.name || "Apple Device", desktop || !connected);
