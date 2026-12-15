@@ -43,9 +43,9 @@ button.primary { background: var(--accent); border-color: transparent; color: va
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem var(--gap); min-height: 3.6rem; padding: .65rem max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter))); background: var(--card); border-bottom: 1px solid var(--border); }
-.brand { display: flex; align-items: center; gap: .55rem; font-size: 1.15rem; }
+.brand { display: flex; align-items: center; gap: .55rem; min-width: 0; font-size: 1.15rem; }
 .brand img { display: block; flex: none; }
-.brand small { font-size: .8rem; }
+.brand small { font-size: .8rem; overflow-wrap: anywhere; }
 .device-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; min-width: 0; }
 #devices { max-width: min(100%, 19rem); }
 #connection { overflow-wrap: anywhere; }
