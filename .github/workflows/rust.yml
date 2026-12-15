@@ -1,7 +1,7 @@
 name: Build & Bundle
 on:
   push:
-    branches: ["**"]
+    branches-ignore: [pages-content]
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
 
@@ -262,6 +262,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
+    outputs:
+      artifact: ${{ steps.build.outputs.artifact }}
     env:
       RUSTFLAGS: --cfg=web_sys_unstable_apis
     steps:
@@ -273,9 +275,19 @@ jobs:
         with:
           workspaces: web
       - name: Build browser application
+        id: build
         env:
+          WEB_ARTIFACT: ${{ github.ref_type == 'tag' && format('jitserver-web-release-{0}', github.run_attempt) || 'jitserver-web' }}
           JITSERVER_TSS_PROXY_URL: ${{ vars.JITSERVER_TSS_PROXY_URL }}
+          JITSERVER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          export JITSERVER_WEB_BUILD_LABEL=""
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]]; then
+            JITSERVER_WEB_BUILD_LABEL="$GITHUB_REF_NAME"
+            if [[ "$GITHUB_REF_NAME" == "$JITSERVER_DEFAULT_BRANCH" ]]; then
+              JITSERVER_WEB_BUILD_LABEL=Nightly
+            fi
+          fi
           cargo build --manifest-path web/Cargo.toml --locked --release --target wasm32-unknown-unknown
           BINDGEN_VERSION="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3; exit }' web/Cargo.lock)"
           cargo install wasm-bindgen-cli --version "$BINDGEN_VERSION" --locked
@@ -285,14 +297,37 @@ jobs:
           cp web/frontend/app.js web/frontend/style.css "$ICON_PNG" "web/dist/$ASSETS/"
           cp Windows.ico web/dist/favicon.ico
           wasm-bindgen --target web --out-dir "web/dist/$ASSETS/pkg" web/target/wasm32-unknown-unknown/release/jitserver_web.wasm
+          printf 'artifact=%s\n' "$WEB_ARTIFACT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: jitserver-web
+          name: ${{ steps.build.outputs.artifact }}
           path: web/dist
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+
+  publish-branch:
+    name: Publish Branch Build
+    runs-on: ubuntu-24.04
+    needs: build-web
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    concurrency:
+      group: github-pages
+      queue: max
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page-url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/publish-pages
+        id: deployment
         with:
-          path: web/dist
+          run-id: ${{ github.run_id }}
+          artifact: ${{ needs.build-web.outputs.artifact }}
+          branch: ${{ github.ref_name }}
+          revision: ${{ github.sha }}
 
   release:
     name: Release & Deploy
@@ -303,12 +338,13 @@ jobs:
       group: github-pages
       queue: max
     permissions:
+      actions: read
       contents: write
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page-url }}
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -322,5 +358,10 @@ jobs:
           generate_release_notes: false
           fail_on_unmatched_files: true
 
-      - uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/publish-pages
         id: deployment
+        with:
+          run-id: ${{ github.run_id }}
+          artifact: ${{ needs.build-web.outputs.artifact }}
+          revision: ${{ github.sha }}

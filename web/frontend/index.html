@@ -12,6 +12,7 @@
     <div class="brand">
       <img src="./app-icon.png" alt="" width="28" height="28">
       <strong>JITserver</strong>
+      <small id="app-version" class="muted" hidden></small>
     </div>
     <div class="device-controls">
       <select id="devices" aria-label="Device" hidden></select>
@@ -89,7 +90,10 @@
   </main>
 
   <aside id="compatibility-warning" hidden>
-    <p id="compatibility-message" role="alert"></p>
+    <p>
+      <span role="alert">JITserver Web requires a Chromium-based browser with WebUSB on macOS, Linux, or Android.</span>
+      For other platforms, try the <a href="https://github.com/CelloSerenity/JITserver/releases/latest" target="_blank" rel="noopener">desktop app</a>.
+    </p>
     <button type="button">Dismiss</button>
   </aside>
   <script type="module" src="./app.js"></script>

@@ -61,6 +61,7 @@ fn snapshot(state: tauri::State<'_, Mutex<DebuggerApp>>) -> Result<Value, String
     let script_required =
         status.is_some_and(|status| matches!(status.requires_scripts, RequiresScriptsStatus::Yes));
     Ok(json!({
+        "app_version": env!("CARGO_PKG_VERSION"),
         "devices": app.devices.iter().map(|device| json!({ "id": device_key(device), "name": crate::device_label(device) })).collect::<Vec<_>>(),
         "selected_device": selected.map(device_key), "device": device, "connected": selected.is_some(),
         "busy": busy, "message": app.device_status.as_ref().and_then(|status| status.as_ref().err())

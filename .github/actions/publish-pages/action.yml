@@ -1,0 +1,46 @@
+name: Publish JITserver Pages
+description: Update one build in the complete GitHub Pages site
+inputs:
+  run-id:
+    required: true
+    description: Workflow run containing the web artifact
+  artifact:
+    required: true
+    description: Web artifact name
+  branch:
+    description: Source branch for a preview
+    default: ""
+  revision:
+    required: true
+    description: Source commit of the web build
+outputs:
+  page-url:
+    description: Published Pages URL
+    value: ${{ steps.deploy.outputs.page_url }}
+runs:
+  using: composite
+  steps:
+    - id: assemble
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PAGES_RUN_ID: ${{ inputs.run-id }}
+        PAGES_ARTIFACT: ${{ inputs.artifact }}
+        PAGES_BRANCH: ${{ inputs.branch }}
+        PAGES_REVISION: ${{ inputs.revision }}
+        PAGES_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: bash "$GITHUB_ACTION_PATH/assemble.sh"
+    - uses: actions/upload-pages-artifact@v5
+      if: steps.assemble.outputs.path != ''
+      with:
+        name: github-pages-${{ github.run_attempt }}
+        path: ${{ steps.assemble.outputs.path }}
+    - name: Wait for the Pages artifact to reach the deployment service
+      if: steps.assemble.outputs.path != ''
+      shell: bash
+      run: sleep 60
+    - id: deploy
+      uses: actions/deploy-pages@v5
+      if: steps.assemble.outputs.path != ''
+      with:
+        artifact_name: github-pages-${{ github.run_attempt }}
