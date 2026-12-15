@@ -38,17 +38,12 @@ if (!desktop) {
     ? ["macOS", "Linux", "Android"].includes(platform)
     : !/Windows|CrOS/i.test(userAgent) && /Macintosh|Linux|Android/i.test(userAgent));
   const hasWebUSB = typeof navigator.usb?.requestDevice === "function";
-  const compatibilityIssues = [];
-  if (!hasWebUSB) compatibilityIssues.push("WebUSB is unavailable in this browser.");
-  if (!supportedOS) compatibilityIssues.push("Your operating system is outside the supported list.");
-  if (compatibilityIssues.length) {
-    const warning = document.getElementById("compatibility-warning");
-    const message = document.getElementById("compatibility-message");
+  if (!hasWebUSB || !supportedOS) {
+    const warning = get("compatibility-warning");
     warning.querySelector("button").addEventListener("click", () => {
       warning.hidden = true;
     });
     warning.hidden = false;
-    message.textContent = `JITserver Web is unlikely to work here. ${compatibilityIssues.join(" ")} Use a Chromium-based browser with WebUSB on macOS, Linux, or Android.`;
   }
 }
 
@@ -126,6 +121,8 @@ function renderTargets(id, entries, selected, filter, action) {
 function render() {
   const { device, connected, paired, busy, apps = [], processes = [], logs = [] } = state;
   const browser = !desktop;
+  const buildLabel = state.build_label || (state.app_version ? `v${state.app_version}` : "");
+  setText("app-version", buildLabel, !buildLabel);
   get("devices").hidden = browser;
   if (desktop) updateSelect("devices", state.devices ?? [], state.selected_device, "Select a device");
   setText("connection", device?.name || "Apple Device", desktop || !connected);

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JITserver</title>
   <link rel="icon" href="./favicon.ico" sizes="any">
-  <link rel="stylesheet" href="./build-49620717348-1/style.css">
+  <link rel="stylesheet" href="./build-49675281383-1/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="./build-49620717348-1/app-icon.png" alt="" width="28" height="28">
+      <img src="./build-49675281383-1/app-icon.png" alt="" width="28" height="28">
       <strong>JITserver</strong>
+      <small id="app-version" class="muted" hidden></small>
     </div>
     <div class="device-controls">
       <select id="devices" aria-label="Device" hidden></select>
@@ -89,9 +90,12 @@
   </main>
 
   <aside id="compatibility-warning" hidden>
-    <p id="compatibility-message" role="alert"></p>
+    <p>
+      <span role="alert">JITserver Web requires a Chromium-based browser with WebUSB on macOS, Linux, or Android.</span>
+      For other platforms, try the <a href="https://github.com/CelloSerenity/JITserver/releases/latest" target="_blank" rel="noopener">desktop app</a>.
+    </p>
     <button type="button">Dismiss</button>
   </aside>
-  <script type="module" src="./build-49620717348-1/app.js"></script>
+  <script type="module" src="./build-49675281383-1/app.js"></script>
 </body>
 </html>
