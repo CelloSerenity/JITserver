@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JITserver</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="stylesheet" href="./build-49622968388-1/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./build-49622968388-1/app-icon.png" alt="" width="28" height="28">
+      <strong>JITserver</strong>
+    </div>
+    <div class="device-controls">
+      <select id="devices" aria-label="Device" hidden></select>
+      <span id="connection" hidden></span>
+      <span id="paired" class="state" hidden></span>
+      <button id="connect" data-action="connect" class="primary" hidden>Connect</button>
+      <button id="disconnect" data-action="disconnect" hidden>Disconnect</button>
+      <div id="pairing" class="actions" hidden>
+        <button id="pair" data-action="pair">Pair</button>
+        <button id="export" data-action="export">Export pairing file</button>
+      </div>
+    </div>
+    <div class="toolbar-controls">
+      <select id="theme" aria-label="Color theme" hidden>
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <button id="toggle-logs" aria-pressed="true">Logs</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card device-card" aria-labelledby="device-title">
+      <div class="section-title">
+        <h1 id="device-title">Device Status</h1>
+        <span id="debug-state" class="state" hidden></span>
+      </div>
+      <p id="status" role="status">Loading JITserver…</p>
+      <p id="browser-guide" hidden>Connect an unlocked device in a Chromium-based browser on macOS, Linux, or Android. <a href="https://helium.computer/" target="_blank" rel="noopener">Helium</a> is recommended on desktop.</p>
+      <dl id="device-info" class="fields" hidden></dl>
+      <p id="version-warning" class="warning" hidden>JITserver requires OS 17.4 or later.</p>
+      <div id="checks" class="checks" hidden>
+        <div id="wireless-row" hidden>Wireless debugging <span id="wireless" class="state"></span></div>
+        <div id="developer-row" hidden>Developer mode <span id="developer" class="state"></span></div>
+        <div id="disk-row" hidden>Developer disk image <span id="disk" class="state"></span>
+          <button id="mount" data-action="mount" hidden>Mount</button>
+        </div>
+        <div id="requires-row" hidden>Requires scripts <span id="requires" class="state"></span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="card target-card" aria-labelledby="apps-title">
+        <div class="section-title"><h2 id="apps-title">Apps</h2><button id="refresh" data-action="refresh">Refresh</button></div>
+        <input id="app-filter" type="search" placeholder="Filter apps" aria-label="Filter apps">
+        <ul id="apps" class="targets"></ul>
+        <p class="target-detail muted">Only apps with get-task-allow are shown.</p>
+        <button id="jit-app" data-action="jit_app" class="primary">Enable JIT</button>
+      </section>
+
+      <section class="card target-card" aria-labelledby="pid-title">
+        <div class="section-title"><h2 id="pid-title">PID</h2><button id="refresh-processes" data-action="refresh_processes">Refresh</button></div>
+        <input id="process-filter" type="search" placeholder="Filter processes" aria-label="Filter processes">
+        <ul id="processes" class="targets"></ul>
+        <label class="target-detail pid">PID <input id="pid" inputmode="numeric" autocomplete="off"></label>
+        <button id="jit-pid" data-action="jit_pid" class="primary">Enable JIT</button>
+      </section>
+
+      <div class="sidebar">
+        <section class="card" aria-labelledby="scripts-title">
+          <div class="section-title"><h2 id="scripts-title">Scripts</h2><button id="stop" data-action="stop" hidden>Stop</button></div>
+          <select id="script" aria-label="Selected script"></select>
+          <div id="script-tools" class="actions" hidden>
+            <button id="import" data-action="import">Import script</button>
+            <button id="delete" data-action="delete">Delete script</button>
+          </div>
+        </section>
+        <section id="log-panel" class="card" aria-labelledby="logs-title">
+          <div class="section-title"><h2 id="logs-title">Logs</h2><div class="actions"><button id="copy-logs">Copy</button><button data-action="clear_logs">Clear</button></div></div>
+          <pre id="log-output" tabindex="0"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <aside id="compatibility-warning" hidden>
+    <p id="compatibility-message" role="alert"></p>
+    <button type="button">Dismiss</button>
+  </aside>
+  <script type="module" src="./build-49622968388-1/app.js"></script>
+</body>
+</html>
